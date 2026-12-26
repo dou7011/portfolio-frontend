@@ -178,7 +178,13 @@
                 <a [routerLink]="['/articles', article.slug]" class="article-card">
                   <div class="card-visual">
                     @if (article.cover_image) {
-                      <img [src]="article.cover_image" [alt]="article.title" class="cover-img" />
+                      <img
+                        class="cover-img"
+                        [src]="article.cover_image"
+                        [alt]="article.title"
+                        loading="lazy"
+                        decoding="async"
+                      />
                     } @else {
                       <div class="fallback-visual">
                         <div class="fallback-type">{{ getFallbackType(article) }}</div>

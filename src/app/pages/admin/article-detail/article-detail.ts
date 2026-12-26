@@ -331,7 +331,10 @@ export class ArticleDetailComponent implements OnInit {
       const blob = imageDataUrlToBlob(source);
       const extension = blob.type.split('/')[1]?.split(';')[0] || 'png';
       const result = await firstValueFrom(
-        this.uploadService.uploadImage(new File([blob], `embedded-image.${extension}`, { type: blob.type })),
+        this.uploadService.uploadImage(
+          new File([blob], `embedded-image.${extension}`, { type: blob.type }),
+          'content',
+        ),
       );
       const imageUrl = result.data?.url;
       if (!imageUrl) throw new Error('圖片上傳回應缺少 URL');
@@ -361,7 +364,7 @@ export class ArticleDetailComponent implements OnInit {
     const file = this.pendingCoverFile();
     if (!file) return;
 
-    const result = await firstValueFrom(this.uploadService.uploadImage(file));
+    const result = await firstValueFrom(this.uploadService.uploadImage(file, 'cover'));
     const imageUrl = result.data?.url;
     if (!imageUrl) throw new Error('封面圖片上傳回應缺少 URL');
 
@@ -445,7 +448,7 @@ export class ArticleDetailComponent implements OnInit {
     for (let index = 0; index < items.length; index++) {
       const item = items[index];
       if (item.file) {
-        const result = await firstValueFrom(this.uploadService.uploadImage(item.file));
+        const result = await firstValueFrom(this.uploadService.uploadImage(item.file, 'content'));
         const imageUrl = result.data?.url;
         if (!imageUrl) throw new Error('圖片集上傳回應缺少 URL');
 

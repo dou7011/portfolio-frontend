@@ -56,7 +56,14 @@
         @for (article of articles; track article.id ?? article.slug) {
           <article class="article-row">
             <div class="article-cover">
-              @if (article.cover_image) { <img [src]="article.cover_image" [alt]="article.title" /> }
+              @if (article.cover_image) {
+                <img
+                  [src]="article.cover_image"
+                  [alt]="article.title"
+                  loading="lazy"
+                  decoding="async"
+                />
+              }
               @else { <span>{{ article.type || 'POST' }}</span> }
             </div>
             <div class="article-info">

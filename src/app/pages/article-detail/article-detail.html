@@ -105,7 +105,12 @@
 												[attr.aria-current]="activeGalleryIndex() === i ? 'true' : null"
 												[attr.aria-label]="image.label || ('圖片 ' + (i + 1))"
 											>
-												<img [src]="image.url" [alt]="image.label || ('縮圖 ' + (i + 1))">
+												<img
+													[src]="image.url"
+													[alt]="image.label || ('縮圖 ' + (i + 1))"
+													loading="lazy"
+													decoding="async"
+												>
 											</button>
 										}
 									</div>

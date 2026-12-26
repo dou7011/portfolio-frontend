@@ -27,7 +27,17 @@ export class SafeHtmlPipe implements PipeTransform {
   }
 
   private preserveQuillFormatting(content: string): string {
-    return this.preserveBlankLines(this.preserveQuillListType(content));
+    const withBreakableSpaces = this.restoreBreakableSpaces(content);
+    return this.preserveBlankLines(this.preserveQuillListType(withBreakableSpaces));
+  }
+
+  // Quill 2 的 getSemanticHTML() 會把所有空格輸出成 &nbsp;，瀏覽器因此無法在單字間換行，
+  // 窄螢幕上會把英文單字從中切斷。這裡還原成一般空格；連續空格只還原最後一個，保留刻意的間距。
+  private restoreBreakableSpaces(content: string): string {
+    return content.replace(/(?:&nbsp;|\u00a0)+/gi, (run) => {
+      const count = run.replace(/&nbsp;/gi, '\u00a0').length;
+      return '&nbsp;'.repeat(count - 1) + ' ';
+    });
   }
 
   private preserveQuillListType(content: string): string {

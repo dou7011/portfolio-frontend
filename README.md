@@ -80,6 +80,8 @@ portfolio-frontend/
 │   ├── index.html                           # Angular HTML entry
 │   ├── main.ts                              # 啟動 entry point
 │   └── styles.css                           # 全域 shared style
+├── functions/                               # Cloudflare Pages Functions（部署時自動啟用）
+│   └── articles/[slug].js                   # 分享文章時注入該篇標題、摘要與封面
 ├── public/                                  # 靜態資源（如 favicon、圖片等）
 ├── angular.json                              # Angular 專案設定
 ├── package.json                              # 專案腳本與依賴

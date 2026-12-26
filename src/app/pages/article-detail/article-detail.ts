@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  DOCUMENT,
   DestroyRef,
   ElementRef,
   Injector,
@@ -17,6 +18,7 @@ import { EMPTY, catchError, retry, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { timeout } from 'rxjs';
 import { ArticleData } from '../../models/article.interface';
+import { SITE_META, getArticleMeta } from '../../utils/article-meta';
 import { ArticlesService } from '../../services/articles.service';
 import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
 import { QuillStylesComponent } from '../../components/quill-styles/quill-styles.component';
@@ -84,6 +86,7 @@ export class ArticleDetailComponent {
   private readonly injector = inject(Injector);
   private readonly titleService = inject(Title);
   private readonly metaService = inject(Meta);
+  private readonly document = inject(DOCUMENT);
 
   @ViewChild('articleBody') private readonly articleBodyRef?: ElementRef<HTMLDivElement>;
   @ViewChild('galleryThumbTrack') private readonly galleryThumbTrackRef?: ElementRef<HTMLDivElement>;
@@ -123,18 +126,10 @@ export class ArticleDetailComponent {
   };
 
   constructor() {
-    const defaultTitle = this.titleService.getTitle();
-    const defaultDescription = this.metaService.getTag('name="description"')?.content ?? '';
-    const defaultOgTitle = this.metaService.getTag('property="og:title"')?.content ?? '';
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onResize, { passive: true });
     this.destroyRef.onDestroy(() => {
-      this.titleService.setTitle(defaultTitle);
-      this.metaService.updateTag({ name: 'description', content: defaultDescription });
-      this.metaService.updateTag({ property: 'og:title', content: defaultOgTitle });
-      this.metaService.updateTag({ property: 'og:description', content: defaultDescription });
-      this.metaService.updateTag({ property: 'og:type', content: 'website' });
-      this.metaService.removeTag('property="og:image"');
+      this.resetPageMeta();
       window.removeEventListener('scroll', this.onScroll);
       cancelAnimationFrame(this.scrollFrame);
       window.removeEventListener('resize', this.onResize);
@@ -398,21 +393,37 @@ export class ArticleDetailComponent {
     this.errorMessage.set(message);
     this.errorType.set(type);
     this.isLoading.set(false);
+    this.resetPageMeta();
   }
 
   private updateSeoMeta(article: ArticleData): void {
-    const title = `${article.title} | Ho-Tai's Portfolio`;
-    const plainContent = (article.content ?? '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-    const description = (article.excerpt?.trim() || plainContent).slice(0, 160);
+    const meta = getArticleMeta(article);
+    this.setPageMeta(meta, 'article');
+    this.metaService.updateTag({ property: 'og:url', content: meta.url });
 
-    this.titleService.setTitle(title);
-    this.metaService.updateTag({ name: 'description', content: description });
-    this.metaService.updateTag({ property: 'og:title', content: title });
-    this.metaService.updateTag({ property: 'og:description', content: description });
-    this.metaService.updateTag({ property: 'og:type', content: 'article' });
-    if (article.cover_image?.trim()) {
-      this.metaService.updateTag({ property: 'og:image', content: article.cover_image.trim() });
+    let canonical = this.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = this.document.createElement('link');
+      canonical.rel = 'canonical';
+      this.document.head.appendChild(canonical);
     }
+    canonical.href = meta.url;
   }
 
+  // 直接開啟文章時，HTML 已由 Pages Function 換成該篇的資訊，
+  // 因此離開時要還原成固定的網站預設值，不能沿用進站當下讀到的內容。
+  private resetPageMeta(): void {
+    this.setPageMeta(SITE_META, 'website');
+    this.metaService.removeTag('property="og:url"');
+    this.document.head.querySelector('link[rel="canonical"]')?.remove();
+  }
+
+  private setPageMeta(meta: typeof SITE_META, type: 'article' | 'website'): void {
+    this.titleService.setTitle(meta.title);
+    this.metaService.updateTag({ name: 'description', content: meta.description });
+    this.metaService.updateTag({ property: 'og:type', content: type });
+    this.metaService.updateTag({ property: 'og:title', content: meta.title });
+    this.metaService.updateTag({ property: 'og:description', content: meta.description });
+    this.metaService.updateTag({ property: 'og:image', content: meta.image });
+  }
 }
