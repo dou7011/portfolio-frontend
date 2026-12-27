@@ -192,16 +192,6 @@
 .toc-top-row {
 	padding-top: 10px;
 	border-top: 1px solid var(--detail-line);
-	opacity: 0.65;
-	transition: opacity 0.25s ease;
-}
-
-.toc-top-row .toc-rail-label {
-	opacity: 1;
-}
-
-.toc-top-row:hover {
-	opacity: 1;
 }
 
 .toc-top-row:hover .toc-rail-label {
@@ -252,7 +242,7 @@
 	overflow: hidden;
 	max-width: 168px;
 	margin-right: 12px;
-	color: var(--detail-text-muted);
+	color: var(--color-text-sub);
 	font-size: 11.5px;
 	font-weight: 500;
 	line-height: 1.4;
@@ -260,17 +250,11 @@
 	text-align: right;
 	white-space: nowrap;
 	text-overflow: ellipsis;
-	opacity: 0.4;
-	transition: opacity 0.3s ease, color 0.3s ease, font-size 0.3s ease, font-weight 0.3s ease, transform 0.3s ease;
+	transition: color 0.3s ease, font-size 0.3s ease, font-weight 0.3s ease, transform 0.3s ease;
 }
 
-.toc-rail-segment.read .toc-rail-label {
-	color: var(--color-text-sub);
-	opacity: 0.75;
-}
-
+.toc-rail-segment.read .toc-rail-label,
 .toc-rail-segment:hover .toc-rail-label {
-	opacity: 0.85;
 	color: var(--color-text-main);
 }
 
@@ -278,7 +262,6 @@
 	color: var(--color-accent-hover);
 	font-size: 13.5px;
 	font-weight: 700;
-	opacity: 1;
 	transform: scale(1.02);
 }
 
@@ -356,17 +339,14 @@
 		display: block;
 		max-width: 150px;
 		margin-right: 8px;
-		color: var(--color-text-sub);
 		font-size: 10.5px;
 		font-weight: 600;
 		white-space: nowrap;
-		opacity: 0.85;
 	}
 
 	.toc-rail-segment.active .toc-rail-label {
 		color: var(--color-accent-hover);
 		font-size: 11.5px;
-		opacity: 1;
 	}
 
 	.toc-rail-track {

@@ -90,7 +90,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 42px;
-    color: color-mix(in srgb, var(--color-text-main) 52%, var(--color-bg));
+    color: var(--color-text-sub);
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: 0.03em;

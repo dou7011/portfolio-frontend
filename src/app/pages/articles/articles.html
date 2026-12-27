@@ -33,7 +33,7 @@
               </h3>
               <div class="type-menu">
                 <div class="type-menu-list" [class.is-clipped]="!isTypesExpanded()">
-                  @for (type of typeOptions(); track type) {
+                  @for (type of typeOptions(); track type.name) {
                     <button 
                       type="button" 
                       class="type-btn filter-btn" 
@@ -126,7 +126,7 @@
               </h3>
               <div class="tag-cloud">
                 <div #tagList class="tag-cloud-list" [class.is-clipped]="!isTagsExpanded()">
-                  @for (tag of tagOptions(); track tag) {
+                  @for (tag of tagOptions(); track tag.name) {
                     <button 
                       type="button" 
                       class="tag-btn"

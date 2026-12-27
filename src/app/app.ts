@@ -5,6 +5,7 @@ import { filter, map } from 'rxjs';
 
 import { ToastComponent } from './components/toast/toast.component';
 import { ResumeService } from './services/resume.service';
+import { ThemeService } from './services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -16,10 +17,11 @@ import { ResumeService } from './services/resume.service';
 export class App implements OnInit {
   private readonly router = inject(Router);
   private readonly resumeService = inject(ResumeService);
+  private readonly themeService = inject(ThemeService);
 
   protected readonly title = signal('Ho-Tai Lin');
   protected readonly currentYear = new Date().getFullYear();
-  protected readonly isDarkMode = signal(false);
+  protected readonly isDarkMode = this.themeService.isDarkMode;
   protected readonly resumeData = this.resumeService.resumeData;
   protected readonly isAdminRoute = toSignal(
     this.router.events.pipe(
@@ -29,11 +31,6 @@ export class App implements OnInit {
     { initialValue: this.router.url.startsWith('/admin') },
   );
 
-  constructor() {
-    const savedTheme = localStorage.getItem('portfolio-theme');
-    this.setTheme(savedTheme === 'dark' || savedTheme === null);
-  }
-
   ngOnInit(): void {
     this.resumeService.getResumeData('zh').subscribe({
       error: (error) => console.error('Failed to load resume contact details', error),
@@ -41,12 +38,6 @@ export class App implements OnInit {
   }
 
   protected toggleTheme(): void {
-    this.setTheme(!this.isDarkMode());
-  }
-
-  private setTheme(isDark: boolean): void {
-    this.isDarkMode.set(isDark);
-    document.documentElement.dataset['theme'] = isDark ? 'dark' : 'light';
-    localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light');
+    this.themeService.toggle();
   }
 }

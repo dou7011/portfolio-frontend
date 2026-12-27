@@ -22,7 +22,8 @@ portfolio-frontend/
 │   │   │   └── toast/                       # Toast 通知組件
 │   │   │       └── toast.component.ts       # 顯示成功/錯誤通知
 │   │   ├── guards/                          # 路由守衛
-│   │   │   └── auth.guard.ts                # 檢查是否已登入並保護 admin 路由
+│   │   │   ├── auth.guard.ts                # 檢查是否已登入並保護 admin 路由
+│   │   │   └── unsaved-changes.guard.ts     # 離開編輯頁前確認未儲存的內容
 │   │   ├── interceptors/                    # HTTP 攔截器
 │   │   │   └── auth.interceptor.ts          # 帶 credentials 並附加 CSRF header
 │   │   ├── models/                          # API / 資料結構型別
@@ -56,7 +57,9 @@ portfolio-frontend/
 │   │   │   │   ├── login.ts                 # 登入邏輯
 │   │   │   │   ├── login.html               # 登入表單
 │   │   │   │   └── login.css                # 登入頁樣式
+│   │   │   ├── not-found/                   # 找不到頁面（404）
 │   │   │   └── resume/                      # 履歷展示頁
+│   │   │       ├── resume-lang.ts           # 兩種版型共用的語言切換（以網址為準）
 │   │   │       ├── resume-interactive/      # 互動式履歷版型
 │   │   │       └── resume-formal/           # 正式履歷版型
 │   │   ├── services/                        # API 服務層
@@ -65,6 +68,7 @@ portfolio-frontend/
 │   │   │   ├── permission.service.ts        # 權限資料 API
 │   │   │   ├── resume.service.ts            # 履歷 API
 │   │   │   ├── role.service.ts              # 角色 API
+│   │   │   ├── theme.service.ts             # 前後台共用的亮暗主題
 │   │   │   ├── toast.service.ts             # 全域通知服務
 │   │   │   ├── upload.service.ts            # 文章圖片上傳 API
 │   │   │   └── user.service.ts              # 使用者 API
@@ -81,8 +85,9 @@ portfolio-frontend/
 │   ├── main.ts                              # 啟動 entry point
 │   └── styles.css                           # 全域 shared style
 ├── functions/                               # Cloudflare Pages Functions（部署時自動啟用）
-│   └── articles/[slug].js                   # 分享文章時注入該篇標題、摘要與封面
-├── public/                                  # 靜態資源（如 favicon、圖片等）
+│   ├── articles/[slug].js                   # 分享文章時注入該篇標題、摘要與封面；文章不存在時回傳 404
+│   └── sitemap.xml.js                       # 依已發布的文章產生 sitemap
+├── public/                                  # 靜態資源（如 favicon、圖片、robots.txt 等）
 ├── angular.json                              # Angular 專案設定
 ├── package.json                              # 專案腳本與依賴
 ├── tsconfig.json                             # TypeScript 基本設定
@@ -96,8 +101,8 @@ portfolio-frontend/
 ## 目前路由
 
 - `/`：首頁，展示個人簡介與精選作品
-- `/resume`：互動式履歷頁
-- `/resume-formal`：正式履歷頁
+- `/resume`：互動式履歷頁，`?lang=en` 為英文版
+- `/resume-formal`：正式履歷頁，`?lang=en` 為英文版
 - `/login`：後台登入頁
 - `/logout`：登出並導回首頁
 - `/articles`：公開文章與作品列表，支援類型、標籤、日期篩選與分頁
@@ -110,6 +115,9 @@ portfolio-frontend/
   - `/admin/articles`
   - `/admin/articles/new`
   - `/admin/articles/:slug/edit`
+- 其他網址：顯示「找不到頁面」
+
+履歷與文章編輯頁有尚未儲存的內容時，離開前會先詢問。
 
 ## 本機開發
 
@@ -160,7 +168,7 @@ npm test
 - [x] 亮暗主題切換
 - [x] Toast 通知與頁面層級錯誤處理
 
-目前尚未註冊全域 HTTP error interceptor；401、403、429 與各頁資料錯誤由 auth service 或頁面個別處理。JWT 不會保存於 `localStorage`；登入 cookie 由後端設定為 HttpOnly。前端從登入或 `/api/auth/me` 回應取得非敏感的 CSRF token，暫存於 `sessionStorage`，HTTP interceptor 再附加 `X-CSRF-Token`；同源情境也會讀取可讀取的 CSRF cookie 作為 fallback。
+HTTP interceptor 只處理一種錯誤：寫入請求回傳 `403 CSRF_FAILED` 時（例如在其他分頁重新登入後），會先向 `/api/auth/me` 取得新的 CSRF token 再重試一次。其餘 401、403、429 與各頁資料錯誤由 auth service 或頁面個別處理。JWT 不會保存於 `localStorage`；登入 cookie 由後端設定為 HttpOnly。前端從登入或 `/api/auth/me` 回應取得非敏感的 CSRF token，暫存於 `sessionStorage`，HTTP interceptor 再附加 `X-CSRF-Token`；同源情境也會讀取可讀取的 CSRF cookie 作為 fallback。
 
 文章管理已整合 `UploadService` 與 `POST /api/upload`：封面、內文嵌入圖片及圖片集圖片會在儲存文章時上傳，並以 `multipart/form-data` 的 `image` 欄位傳送檔案；HTTP interceptor 會附加 cookie 與 CSRF header。圖片集 metadata 隨文章 payload 一併儲存。
 

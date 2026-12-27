@@ -11,7 +11,7 @@
       class="lang-switch"
       [class.en]="currentLang === 'en'"
       (click)="switchLang(currentLang === 'zh' ? 'en' : 'zh')"
-      [disabled]="isLoading"
+      [disabled]="isLoading || isSaving"
       aria-label="切換語言"
     >
       <span class="lang-switch-option">中</span>
@@ -27,7 +27,12 @@
     </div>
   }
 
-  <form [formGroup]="resumeForm" (ngSubmit)="onSubmit()" [class.loading]="isLoading">
+  <form
+    [formGroup]="resumeForm"
+    (ngSubmit)="onSubmit()"
+    [class.loading]="isLoading"
+    [inert]="isLoading"
+  >
 
     <div class="sections-grid">
 
@@ -295,7 +300,10 @@
       @if (saveError) {
         <span class="msg-error">{{ saveError }}</span>
       }
-      <button type="submit" class="save-btn" [disabled]="isSaving">
+      @if (!isLoaded && !isLoading) {
+        <button type="button" class="save-btn" (click)="loadResumeData()">重新載入</button>
+      }
+      <button type="submit" class="save-btn" [disabled]="isSaving || isLoading || !isLoaded">
         @if (isSaving) {
           <span class="spinner"></span> 儲存中...
         } @else {

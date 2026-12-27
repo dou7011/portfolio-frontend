@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authChildGuard, authGuard } from './guards/auth.guard';
+import { unsavedChangesGuard } from './guards/unsaved-changes.guard';
 
 export const routes: Routes = [
   // 當網址是空的時候 (首頁)，載入 HomeComponent
@@ -43,6 +44,7 @@ export const routes: Routes = [
       },
       {
         path: 'resume',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./pages/admin/resume-edit/resume-edit').then((m) => m.ResumeEditComponent),
       },
@@ -66,17 +68,21 @@ export const routes: Routes = [
       },
       {
         path: 'articles/new',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./pages/admin/article-detail/article-detail').then((m) => m.ArticleDetailComponent),
       },
       {
         path: 'articles/:slug/edit',
+        canDeactivate: [unsavedChangesGuard],
         loadComponent: () =>
           import('./pages/admin/article-detail/article-detail').then((m) => m.ArticleDetailComponent),
       },
     ],
   },
 
-  // 如果亂打網址，自動導回首頁
-  { path: '**', redirectTo: '' },
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFoundComponent),
+  },
 ];

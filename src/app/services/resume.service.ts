@@ -36,6 +36,12 @@ export class ResumeService {
    * 更新履歷資料，需包含欲更新語系。
    */
   updateResume(resumeData: Partial<ResumeData> & { lang: 'zh' | 'en' }): Observable<ApiSuccess<never>> {
-    return this.http.put<ApiSuccess<never>>(`${this.apiUrl}`, resumeData).pipe(tap(() => this.cache.clear()));
+    return this.http.put<ApiSuccess<never>>(`${this.apiUrl}`, resumeData).pipe(
+      tap(() => {
+        this.cache.clear();
+        // 頁尾聯絡資訊等共用畫面直接套用剛儲存的內容
+        this.resumeData.update((current) => current && { ...current, ...resumeData });
+      }),
+    );
   }
 }

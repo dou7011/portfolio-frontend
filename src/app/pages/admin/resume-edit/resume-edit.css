@@ -183,7 +183,6 @@
 
 form.loading {
   opacity: 0.6;
-  pointer-events: none;
 }
 
 /* ── Sections Grid ──────────────────────────────── */

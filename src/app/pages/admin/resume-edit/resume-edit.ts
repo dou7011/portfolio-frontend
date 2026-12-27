@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,6 +16,9 @@ import { QuillStylesComponent } from '../../../components/quill-styles/quill-sty
 import { ResumeService } from '../../../services/resume.service';
 import { ToastService } from '../../../services/toast.service';
 import { ApiError } from '../../../models/api.interface';
+import { HasUnsavedChanges, UNSAVED_CHANGES_MESSAGE } from '../../../guards/unsaved-changes.guard';
+import { getSaveErrorMessage } from '../../../utils/save-error';
+import { trackUnsavedChanges } from '../../../utils/track-unsaved-changes';
 
 @Component({
   selector: 'app-resume-edit',
@@ -18,7 +28,7 @@ import { ApiError } from '../../../models/api.interface';
   templateUrl: './resume-edit.html',
   styleUrl: './resume-edit.css'
 })
-export class ResumeEditComponent implements OnInit {
+export class ResumeEditComponent implements OnInit, HasUnsavedChanges {
   private fb = inject(FormBuilder);
   private resumeService = inject(ResumeService);
   private toastService = inject(ToastService);
@@ -26,7 +36,12 @@ export class ResumeEditComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private loadRequestId = 0;
 
+  // 表單目前內容所屬的語言，只在該語言載入成功後才切換，避免把中文存進英文版
   public currentLang: 'zh' | 'en' = 'zh';
+  public isLoaded = false;
+  private readonly unsavedChanges = trackUnsavedChanges(() =>
+    JSON.stringify(this.resumeForm.getRawValue()),
+  );
   public isLoading = false;
   public isSaving = false;
   public saveError = '';
@@ -95,17 +110,31 @@ export class ResumeEditComponent implements OnInit {
   }
 
   switchLang(lang: 'zh' | 'en') {
-    if (this.currentLang === lang) return;
-    this.currentLang = lang;
-    this.loadResumeData();
+    if (this.currentLang === lang || this.isLoading || this.isSaving) return;
+    if (this.hasUnsavedChanges() && !window.confirm(UNSAVED_CHANGES_MESSAGE)) return;
+    this.loadResumeData(lang);
   }
 
-  loadResumeData() {
+  hasUnsavedChanges(): boolean {
+    return this.unsavedChanges.hasChanges();
+  }
+
+  private handleLoadError(lang: 'zh' | 'en', message: string): void {
+    const names = { zh: '中文', en: '英文' };
+    this.saveError =
+      this.isLoaded && lang !== this.currentLang
+        ? `${names[lang]}履歷載入失敗，目前仍在編輯${names[this.currentLang]}版。`
+        : message;
+    this.toastService.show(this.saveError, 'error', '載入失敗');
+    this.changeDetector.markForCheck();
+  }
+
+  loadResumeData(lang = this.currentLang) {
     const requestId = ++this.loadRequestId;
     this.isLoading = true;
     this.saveError = '';
     this.changeDetector.markForCheck();
-    this.resumeService.getResumeData(this.currentLang, true).pipe(
+    this.resumeService.getResumeData(lang, true).pipe(
       takeUntilDestroyed(this.destroyRef),
       finalize(() => {
         if (requestId !== this.loadRequestId) return;
@@ -117,10 +146,10 @@ export class ResumeEditComponent implements OnInit {
         if (requestId !== this.loadRequestId) return;
         const data = res.data;
         if (!data) {
-          this.saveError = '目前沒有可編輯的履歷資料。';
-          this.changeDetector.markForCheck();
+          this.handleLoadError(lang, '目前沒有可編輯的履歷資料。');
           return;
         }
+        this.currentLang = lang;
         this.skills.clear();
         this.experience.clear();
         this.education.clear();
@@ -176,13 +205,14 @@ export class ResumeEditComponent implements OnInit {
           }));
         });
 
+        this.isLoaded = true;
+        this.unsavedChanges.markSaved();
         this.changeDetector.markForCheck();
       },
       error: (err: HttpErrorResponse) => {
         if (requestId !== this.loadRequestId) return;
         const apiError = err.error as ApiError | undefined;
-        this.saveError = apiError?.message ?? '載入履歷失敗，請稍後再試。';
-        this.changeDetector.markForCheck();
+        this.handleLoadError(lang, apiError?.message ?? '載入履歷失敗，請稍後再試。');
       }
     });
   }
@@ -229,6 +259,7 @@ export class ResumeEditComponent implements OnInit {
 
   // ── Submit ───────────────────────────────────────────────
   onSubmit() {
+    if (!this.isLoaded || this.isLoading || this.isSaving) return;
     if (this.resumeForm.invalid) {
       this.resumeForm.markAllAsTouched();
       this.toastService.show('請確認表單內容是否填寫完整。', 'error', '儲存失敗');
@@ -237,6 +268,7 @@ export class ResumeEditComponent implements OnInit {
     this.isSaving = true;
     this.saveError = '';
 
+    const submittedSnapshot = this.unsavedChanges.takeSnapshot();
     const rawValue = this.resumeForm.getRawValue();
     const payload = {
       lang: this.currentLang,
@@ -268,11 +300,11 @@ export class ResumeEditComponent implements OnInit {
     ).subscribe({
       next: () => {
         this.toastService.show('履歷內容已成功更新。', 'success', '更新成功');
-        this.loadResumeData();
+        // 表單已是最新內容，不重新載入，以免蓋掉儲存後才輸入的文字
+        this.unsavedChanges.markSaved(submittedSnapshot);
       },
       error: (err: HttpErrorResponse) => {
-        const apiError = err.error as ApiError | undefined;
-        this.saveError = apiError?.message ?? '儲存失敗，請稍後再試。';
+        this.saveError = getSaveErrorMessage(err, '儲存失敗，請稍後再試。');
         this.toastService.show(this.saveError, 'error', '更新失敗');
         this.changeDetector.markForCheck();
       },

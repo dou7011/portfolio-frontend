@@ -2,8 +2,11 @@ export type ApiErrorCode =
   | 'BAD_REQUEST'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
+  | 'CSRF_FAILED'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'ACCOUNT_LOCKED'
+  | 'TOO_MANY_REQUESTS'
   | 'INTERNAL_ERROR';
 
 export type ApiSuccess<T> = {

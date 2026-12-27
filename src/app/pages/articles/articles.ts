@@ -22,6 +22,7 @@ export class ArticlesComponent implements AfterViewInit, OnDestroy {
   private requestVersion = 0;
 
   @ViewChild('tagList') private tagList?: ElementRef<HTMLDivElement>;
+  @ViewChild('startInput') private startInput?: ElementRef<HTMLInputElement>;
   @ViewChild('tagMoreButton') private tagMoreButton?: ElementRef<HTMLButtonElement>;
 
   readonly articles = signal<ArticleData[]>([]);
@@ -138,6 +139,8 @@ export class ArticlesComponent implements AfterViewInit, OnDestroy {
     this.startDate.set('');
     this.endDate.set('');
     this.page.set(1);
+    // 清除按鈕會隨即消失，先把焦點移回日期欄位，避免鍵盤使用者回到頁首
+    this.startInput?.nativeElement.focus({ preventScroll: true });
     this.scrollToResults();
     this.loadArticles();
   }
@@ -274,11 +277,17 @@ export class ArticlesComponent implements AfterViewInit, OnDestroy {
   }
 
   private toStartTime(value: string): string | undefined {
-    return value ? `${value}T00:00:00.000Z` : undefined;
+    return this.toIsoTime(value, '00:00:00.000');
   }
 
   private toEndTime(value: string): string | undefined {
-    return value ? `${value}T23:59:59.999Z` : undefined;
+    return this.toIsoTime(value, '23:59:59.999');
+  }
+
+  // 列表顯示的是瀏覽者當地日期，篩選也要以當地的一天為範圍
+  private toIsoTime(date: string, time: string): string | undefined {
+    const value = new Date(`${date}T${time}`);
+    return Number.isNaN(value.getTime()) ? undefined : value.toISOString();
   }
 
   private updateTagOverflow(): void {

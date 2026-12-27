@@ -1,4 +1,4 @@
-const SITE_URL = 'https://hotailin.com';
+export const SITE_URL = 'https://hotailin.com';
 
 /** 網站預設的分享資訊，需與 src/index.html 的 meta 一致。 */
 export const SITE_META = {

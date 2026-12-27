@@ -11,6 +11,7 @@ import { ResumeLoadErrorComponent } from '../../../components/resume-load-error/
 import { retry, timeout } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiError } from '../../../models/api.interface';
+import { ResumeLang, injectResumeLang } from '../resume-lang';
 
 @Component({
   selector: 'app-resume-formal',
@@ -24,6 +25,7 @@ export class ResumeFormalComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly resumeLang = injectResumeLang();
   private autoExportPending = false;
   private requestVersion = 0;
   private readonly labels = {
@@ -56,7 +58,7 @@ export class ResumeFormalComponent implements OnInit {
   public resumeData = signal<ResumeData | null>(null);
   public errorMessage = signal('');
   public isLoading = signal(false);
-  public currentLang = signal<'zh' | 'en'>('zh');
+  public currentLang = signal<ResumeLang>('zh');
   public isExporting = signal(false);
 
   public uiText() {
@@ -65,19 +67,15 @@ export class ResumeFormalComponent implements OnInit {
 
   ngOnInit(): void {
     // 互動式履歷的「匯出 PDF」會帶 lang 與 print 參數導到此頁，載入完成後自動開啟列印
-    const query = this.route.snapshot.queryParamMap;
-    const lang = query.get('lang');
-    if (lang === 'zh' || lang === 'en') {
+    this.autoExportPending = this.route.snapshot.queryParamMap.get('print') === '1';
+    this.resumeLang.lang$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((lang) => {
       this.currentLang.set(lang);
-    }
-    this.autoExportPending = query.get('print') === '1';
-    this.fetchResumeData(this.currentLang());
+      this.fetchResumeData(lang);
+    });
   }
 
   public toggleLang(): void {
-    const nextLang: 'zh' | 'en' = this.currentLang() === 'zh' ? 'en' : 'zh';
-    this.currentLang.set(nextLang);
-    this.fetchResumeData(nextLang);
+    this.resumeLang.change(this.currentLang() === 'zh' ? 'en' : 'zh');
   }
 
   /**
@@ -132,7 +130,7 @@ export class ResumeFormalComponent implements OnInit {
     return endDate?.trim() || (this.currentLang() === 'en' ? 'Present' : '至今');
   }
 
-  private fetchResumeData(lang: 'zh' | 'en'): void {
+  private fetchResumeData(lang: ResumeLang): void {
     const requestVersion = ++this.requestVersion;
     this.isLoading.set(true);
     this.resumeData.set(null);

@@ -12,6 +12,9 @@ import { ArticlesService } from '../../../services/articles.service';
 import { UploadService } from '../../../services/upload.service';
 import { ToastService } from '../../../services/toast.service';
 import { imageDataUrlToBlob } from '../../../utils/image-data-url';
+import { HasUnsavedChanges } from '../../../guards/unsaved-changes.guard';
+import { getSaveErrorMessage } from '../../../utils/save-error';
+import { trackUnsavedChanges } from '../../../utils/track-unsaved-changes';
 
 interface ArticleFormModel {
   slug: string;
@@ -42,7 +45,7 @@ interface GalleryImageItem {
   templateUrl: './article-detail.html',
   styleUrl: './article-detail.css',
 })
-export class ArticleDetailComponent implements OnInit {
+export class ArticleDetailComponent implements OnInit, HasUnsavedChanges {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly articlesService = inject(ArticlesService);
@@ -75,6 +78,13 @@ export class ArticleDetailComponent implements OnInit {
 
   private uploadService = inject(UploadService);
   private quillInstance: any;
+  private readonly unsavedChanges = trackUnsavedChanges(() =>
+    JSON.stringify([
+      { ...this.form, content: this.form.content ?? '' },
+      this.pendingCoverFile()?.name ?? '',
+      this.galleryImages().map(({ localId, url, label }) => [url || localId, label]),
+    ]),
+  );
 
   readonly customTypeValue = '__custom__';
 
@@ -115,7 +125,12 @@ export class ArticleDetailComponent implements OnInit {
     },
   };
 
+  hasUnsavedChanges(): boolean {
+    return this.unsavedChanges.hasChanges();
+  }
+
   ngOnInit(): void {
+    this.unsavedChanges.markSaved();
     this.loadCategoryOptions();
 
     const slug = this.route.snapshot.paramMap.get('slug');
@@ -206,6 +221,7 @@ export class ArticleDetailComponent implements OnInit {
           })),
         );
         this.syncCustomTypeState();
+        this.unsavedChanges.markSaved();
         this.isLoading.set(false);
       },
       error: (error: HttpErrorResponse) => {
@@ -232,6 +248,7 @@ export class ArticleDetailComponent implements OnInit {
   }
 
   async saveArticle(): Promise<void> {
+    if (this.isSaving()) return;
     this.errorMessage.set('');
     this.isSaving.set(true);
     this.savingStatusText.set('圖片上傳中...');
@@ -245,7 +262,7 @@ export class ArticleDetailComponent implements OnInit {
       uploadedGalleryImages = await this.uploadPendingGalleryImages();
     } catch (error) {
       console.error('圖片上傳失敗', error);
-      this.errorMessage.set('圖片上傳失敗，請稍後再試。');
+      this.errorMessage.set(getSaveErrorMessage(error, '圖片上傳失敗，請稍後再試。'));
       this.isSaving.set(false);
       return;
     }
@@ -293,6 +310,7 @@ export class ArticleDetailComponent implements OnInit {
       galleryImages: uploadedGalleryImages,
     };
 
+    const submittedSnapshot = this.unsavedChanges.takeSnapshot();
     const wasNewArticle = this.mode() === 'new';
     const request =
       this.mode() === 'edit' && this.articleId() !== null
@@ -302,19 +320,23 @@ export class ArticleDetailComponent implements OnInit {
     request.subscribe({
       next: (response) => {
         const savedArticle = response.data ?? payload;
-        this.isSaving.set(false);
+        this.unsavedChanges.markSaved(submittedSnapshot);
         this.toastService.show(wasNewArticle ? '文章已成功新增。' : '文章已成功更新。', 'success', wasNewArticle ? '新增成功' : '更新成功');
 
         // 建立成功後切換為編輯模式並更新網址，但停留在同一篇文章而非返回列表
         if (wasNewArticle && savedArticle.id != null) {
           this.mode.set('edit');
           this.articleId.set(savedArticle.id);
-          this.router.navigate(['/admin/articles', savedArticle.slug, 'edit'], { replaceUrl: true });
+          // 換頁後會重新載入文章，完成前維持鎖定，避免這段時間的輸入遺失
+          this.router
+            .navigate(['/admin/articles', savedArticle.slug, 'edit'], { replaceUrl: true })
+            .finally(() => this.isSaving.set(false));
+          return;
         }
+        this.isSaving.set(false);
       },
       error: (error: HttpErrorResponse) => {
-        const apiError = error.error as ApiError | undefined;
-        this.errorMessage.set(apiError?.message ?? '儲存失敗，請稍後再試。');
+        this.errorMessage.set(getSaveErrorMessage(error, '儲存失敗，請稍後再試。'));
         this.isSaving.set(false);
       },
     });
@@ -509,7 +531,8 @@ export class ArticleDetailComponent implements OnInit {
         if (typeof dataUrl !== 'string') return;
 
         const range = this.quillInstance.getSelection(true);
-        this.quillInstance.insertEmbed(range.index, 'image', dataUrl);
+        // 標示為使用者操作，編輯器才會把圖片同步到表單內容
+        this.quillInstance.insertEmbed(range.index, 'image', dataUrl, 'user');
         this.quillInstance.setSelection(range.index + 1);
       };
       reader.onerror = () => {

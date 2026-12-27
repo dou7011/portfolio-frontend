@@ -19,7 +19,12 @@
       </button>
       <label class="field checkbox-field header-toggle">
         <span>立即發布</span>
-        <input type="checkbox" name="is_published_toggle" [(ngModel)]="form.is_published">
+        <input
+          type="checkbox"
+          name="is_published_toggle"
+          [(ngModel)]="form.is_published"
+          [disabled]="isSaving()"
+        >
       </label>
     </div>
   </div>
@@ -40,7 +45,12 @@
           </div>
         </div>
       }
-      <form class="article-editor" (ngSubmit)="saveArticle()" #articleForm="ngForm">
+      <form
+        class="article-editor"
+        (ngSubmit)="saveArticle()"
+        #articleForm="ngForm"
+        [inert]="isSaving()"
+      >
       <div class="form-grid">
         <label class="field">
           <span>Slug</span>

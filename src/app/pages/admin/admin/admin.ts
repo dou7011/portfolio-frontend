@@ -1,8 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../services/auth.service';
+import { ThemeService } from '../../../services/theme.service';
 
 @Component({
   selector: 'app-admin',
@@ -12,25 +12,14 @@ import { AuthService } from '../../../services/auth.service';
   styleUrl: './admin.css'
 })
 export class AdminComponent {
-  private authService = inject(AuthService);
   private router = inject(Router);
+  private readonly themeService = inject(ThemeService);
   public isLogoutModalOpen = false;
-  public readonly isDarkMode = signal(false);
+  public readonly isDarkMode = this.themeService.isDarkMode;
   public readonly expandedMenus = new Set<string>(['identity']);
 
-  constructor() {
-    const savedTheme = localStorage.getItem('portfolio-theme');
-    this.setTheme(savedTheme === 'dark' || savedTheme === null);
-  }
-
   toggleTheme() {
-    this.setTheme(!this.isDarkMode());
-  }
-
-  private setTheme(isDark: boolean) {
-    this.isDarkMode.set(isDark);
-    document.documentElement.dataset['theme'] = isDark ? 'dark' : 'light';
-    localStorage.setItem('portfolio-theme', isDark ? 'dark' : 'light');
+    this.themeService.toggle();
   }
 
   toggleMenu(menuPath: string): void {
@@ -70,12 +59,7 @@ export class AdminComponent {
 
   confirmLogout() {
     this.isLogoutModalOpen = false;
-
-    this.authService.logout().subscribe({
-      next: () => this.router.navigate(['/']),
-      error: () => {
-        this.isLogoutModalOpen = false;
-      },
-    });
+    // 先離開編輯頁再登出，讓未儲存的內容有機會被攔下
+    this.router.navigate(['/logout']);
   }
 }

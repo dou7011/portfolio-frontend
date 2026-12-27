@@ -11,6 +11,7 @@ import { SafeHtmlPipe } from '../../../pipes/safe-html.pipe';
 import { QuillStylesComponent } from '../../../components/quill-styles/quill-styles.component';
 import { LoadingIndicatorComponent } from '../../../components/loading-indicator/loading-indicator';
 import { ResumeLoadErrorComponent } from '../../../components/resume-load-error/resume-load-error';
+import { ResumeLang, injectResumeLang } from '../resume-lang';
 
 @Component({
   selector: 'app-resume-interactive',
@@ -23,12 +24,13 @@ import { ResumeLoadErrorComponent } from '../../../components/resume-load-error/
 export class ResumeInteractiveComponent implements OnInit, AfterViewInit {
   private resumeService = inject(ResumeService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly resumeLang = injectResumeLang();
   private requestVersion = 0;
   private mouseGlow: HTMLElement | null = null;
   public resumeData = signal<ResumeData | null>(null);
   public errorMessage = signal('');
   public isLoading = signal(false);
-  public currentLang = signal<'zh' | 'en'>('zh');
+  public currentLang = signal<ResumeLang>('zh');
 
   public uiText() {
     return this.currentLang() === 'zh'
@@ -59,7 +61,10 @@ export class ResumeInteractiveComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.fetchResumeData(this.currentLang());
+    this.resumeLang.lang$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((lang) => {
+      this.currentLang.set(lang);
+      this.fetchResumeData(lang);
+    });
   }
 
   ngAfterViewInit(): void {
@@ -67,9 +72,7 @@ export class ResumeInteractiveComponent implements OnInit, AfterViewInit {
   }
 
   toggleLang(): void {
-    const nextLang: 'zh' | 'en' = this.currentLang() === 'zh' ? 'en' : 'zh';
-    this.currentLang.set(nextLang);
-    this.fetchResumeData(nextLang);
+    this.resumeLang.change(this.currentLang() === 'zh' ? 'en' : 'zh');
   }
 
   retryLoadResume(): void {
@@ -96,7 +99,7 @@ export class ResumeInteractiveComponent implements OnInit, AfterViewInit {
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
   }
 
-  private fetchResumeData(lang: 'zh' | 'en'): void {
+  private fetchResumeData(lang: ResumeLang): void {
     const requestVersion = ++this.requestVersion;
     this.isLoading.set(true);
     this.resumeData.set(null);

@@ -153,8 +153,8 @@ export class ArticlesComponent implements OnInit, AfterViewInit, OnDestroy {
     return value === true || value === 1 || value === '1';
   }
 
-  private getPublishedFilterValue(): number | undefined {
-    if (this.publishedFilter === 'all') return undefined;
+  private getPublishedFilterValue(): 0 | 1 | 'all' {
+    if (this.publishedFilter === 'all') return 'all';
     return this.publishedFilter === 'published' ? 1 : 0;
   }
 

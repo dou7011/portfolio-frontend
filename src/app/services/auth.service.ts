@@ -5,6 +5,7 @@ import { Observable, tap } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ApiSuccess } from '../models/api.interface';
 import { AuthUser } from '../models/auth.interface';
+import { clearCsrfToken, saveCsrfToken } from '../utils/csrf-token';
 
 export type LoginResponse = ApiSuccess<{ csrfToken: string }>;
 export type AuthMeResponse = ApiSuccess<AuthUser & { csrfToken?: string }>;
@@ -32,10 +33,7 @@ export class AuthService {
       { withCredentials: true }
     ).pipe(
       tap((response) => {
-        const csrfToken = response.data?.csrfToken;
-        if (csrfToken) {
-          sessionStorage.setItem('portfolio_csrf', csrfToken);
-        }
+        saveCsrfToken(response.data?.csrfToken);
       })
     );
   }
@@ -46,7 +44,7 @@ export class AuthService {
   logout(): Observable<void> {
     return this.http.post(`${this.apiUrl}/logout`, null, { withCredentials: true }).pipe(
       tap(() => {
-        sessionStorage.removeItem('portfolio_csrf');
+        clearCsrfToken();
         this.lastVerifiedAt = 0;
       }),
       map(() => undefined)
@@ -60,10 +58,7 @@ export class AuthService {
     return this.http.get<AuthMeResponse>(`${this.apiUrl}/me`, { withCredentials: true }).pipe(
       tap((response) => {
         this.lastVerifiedAt = response.success ? Date.now() : 0;
-        const csrfToken = response.data?.csrfToken;
-        if (csrfToken) {
-          sessionStorage.setItem('portfolio_csrf', csrfToken);
-        }
+        saveCsrfToken(response.data?.csrfToken);
       })
     );
   }

@@ -17,7 +17,7 @@ export class ArticlesService {
     pageSize?: number;
     type?: string;
     tag?: string;
-    is_published?: number;
+    is_published?: 0 | 1 | 'all';
     startTime?: string;
     endTime?: string;
   }): Observable<ApiSuccess<ArticlesListResponse>> {
