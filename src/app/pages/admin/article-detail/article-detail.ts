@@ -38,6 +38,11 @@ interface GalleryImageItem {
   previewUrl: string;
 }
 
+interface ContentImage {
+  src: string;
+  alt: string;
+}
+
 @Component({
   selector: 'app-article-detail',
   standalone: true,
@@ -71,6 +76,7 @@ export class ArticleDetailComponent implements OnInit, HasUnsavedChanges {
   readonly coverImagePreviewUrl = signal('');
   readonly galleryImages = signal<GalleryImageItem[]>([]);
   readonly draggingGalleryIndex = signal<number | null>(null);
+  readonly contentImages = signal<ContentImage[]>([]);
   readonly errorMessage = signal('');
   readonly categoryOptions = signal<string[]>(['blog', 'portfolio']);
   readonly isCustomType = signal(false);
@@ -512,6 +518,26 @@ export class ArticleDetailComponent implements OnInit, HasUnsavedChanges {
 
   onEditorCreated(editorInstance: any) {
     this.quillInstance = editorInstance;
+    this.syncContentImages();
+    editorInstance.on('text-change', () => this.syncContentImages());
+  }
+
+  setContentImageAlt(index: number, alt: string): void {
+    const image = this.contentImageElements()[index];
+    if (!image) return;
+
+    if (alt) image.setAttribute('alt', alt);
+    else image.removeAttribute('alt');
+    // 直接改了編輯器內的圖片，要以使用者操作通知編輯器才會同步到表單內容
+    this.quillInstance.update('user');
+  }
+
+  private contentImageElements(): HTMLImageElement[] {
+    return Array.from(this.quillInstance.root.querySelectorAll('img'));
+  }
+
+  private syncContentImages(): void {
+    this.contentImages.set(this.contentImageElements().map(({ src, alt }) => ({ src, alt })));
   }
 
   customImageHandler() {

@@ -147,6 +147,8 @@ http://localhost:4200/
 npm run build
 ```
 
+建置前會先執行測試，沒通過就不會建置。Cloudflare Pages 的 Build command 要設為 `npm run build`，自動部署才有這層保護；直接執行 `ng build` 會略過測試。
+
 ### 4. 執行測試
 
 ```bash
@@ -170,7 +172,7 @@ npm test
 
 HTTP interceptor 只處理一種錯誤：寫入請求回傳 `403 CSRF_FAILED` 時（例如在其他分頁重新登入後），會先向 `/api/auth/me` 取得新的 CSRF token 再重試一次。其餘 401、403、429 與各頁資料錯誤由 auth service 或頁面個別處理。JWT 不會保存於 `localStorage`；登入 cookie 由後端設定為 HttpOnly。前端從登入或 `/api/auth/me` 回應取得非敏感的 CSRF token，暫存於 `sessionStorage`，HTTP interceptor 再附加 `X-CSRF-Token`；同源情境也會讀取可讀取的 CSRF cookie 作為 fallback。
 
-文章管理已整合 `UploadService` 與 `POST /api/upload`：封面、內文嵌入圖片及圖片集圖片會在儲存文章時上傳，並以 `multipart/form-data` 的 `image` 欄位傳送檔案；HTTP interceptor 會附加 cookie 與 CSRF header。圖片集 metadata 隨文章 payload 一併儲存。
+文章管理已整合 `UploadService` 與 `POST /api/upload`：封面、內文嵌入圖片及圖片集圖片會在儲存文章時上傳，並以 `multipart/form-data` 的 `image` 欄位傳送檔案；HTTP interceptor 會附加 cookie 與 CSRF header。圖片集 metadata 隨文章 payload 一併儲存。內文圖片可在編輯器下方填寫說明，會存成圖片的 `alt` 文字。
 
 ## 環境設定
 

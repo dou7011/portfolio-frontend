@@ -478,6 +478,39 @@
   stroke: var(--editor-text);
 }
 
+.content-images {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.content-image {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.content-image img {
+  width: 96px;
+  height: 64px;
+  border: 1px solid var(--editor-border);
+  border-radius: 8px;
+  background: var(--editor-input);
+  object-fit: contain;
+}
+
+.content-image textarea {
+  /* 支援的瀏覽器會隨文字長度自動變高 */
+  field-sizing: content;
+  min-height: 56px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
 .gallery-section {
   display: grid;
   gap: 10px;

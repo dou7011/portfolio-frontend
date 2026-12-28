@@ -148,6 +148,30 @@
         ></quill-editor>
       </div>
 
+      @if (contentImages().length > 0) {
+        <div class="gallery-section">
+          <div class="gallery-section-header"><span>內文圖片說明</span></div>
+          <p class="gallery-hint">用一句話描述圖片內容，供螢幕閱讀器與搜尋引擎使用，不會顯示在文章畫面上。</p>
+          <ul class="content-images">
+            @for (image of contentImages(); track $index) {
+              <li class="content-image">
+                <img [src]="image.src" alt="">
+                <textarea
+                  class="gallery-item-label"
+                  rows="2"
+                  maxlength="200"
+                  placeholder="尚未填寫說明"
+                  [attr.aria-label]="'內文第 ' + ($index + 1) + ' 張圖片的說明'"
+                  [ngModel]="image.alt"
+                  (ngModelChange)="setContentImageAlt($index, $event)"
+                  [ngModelOptions]="{ standalone: true }"
+                ></textarea>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
       <div class="gallery-section">
         <div class="gallery-section-header">
           <span>圖片集</span>

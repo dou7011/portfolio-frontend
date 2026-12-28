@@ -12,7 +12,7 @@ describe('ArticleDetailComponent (editor)', () => {
   const updateArticle = vi.fn();
   const createArticle = vi.fn();
 
-  const create = (slug?: string) => {
+  const create = (slug?: string, content = article.content) => {
     TestBed.configureTestingModule({
       imports: [ArticleDetailComponent],
       providers: [
@@ -31,7 +31,7 @@ describe('ArticleDetailComponent (editor)', () => {
           provide: ArticlesService,
           useValue: {
             getArticles: () => of({ data: null }),
-            getArticleBySlug: () => of({ data: article }),
+            getArticleBySlug: () => of({ data: { ...article, content } }),
             updateArticle,
             createArticle,
           },
@@ -102,5 +102,60 @@ describe('ArticleDetailComponent (editor)', () => {
     expect(component.hasUnsavedChanges()).toBe(false);
     finishNavigation(true);
     await vi.waitFor(() => expect(component.isSaving()).toBe(false));
+  });
+
+  describe('content image descriptions', () => {
+    const FIRST = 'https://cdn.example.test/1.png';
+    const SECOND = 'https://cdn.example.test/2.png';
+    const content = `<p>前</p><p><img src="${FIRST}"></p><p><img src="${SECOND}" alt="原本的說明"></p>`;
+
+    const createWithImages = async () => {
+      const fixture = create('post', content);
+      const root = fixture.nativeElement as HTMLElement;
+      const fields = () =>
+        Array.from(root.querySelectorAll<HTMLTextAreaElement>('.content-image textarea'));
+      await vi.waitFor(() => expect(fields().map((f) => f.value)).toEqual(['', '原本的說明']));
+      const type = (index: number, value: string) => {
+        fields()[index].value = value;
+        fields()[index].dispatchEvent(new Event('input'));
+      };
+      return { fixture, component: fixture.componentInstance, root, fields, type };
+    };
+
+    it('saves descriptions with the image they belong to', async () => {
+      const { component, type } = await createWithImages();
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      type(0, '系統架構圖："前端" & 後端');
+      expect(component.hasUnsavedChanges()).toBe(true);
+      type(1, '');
+
+      void component.saveArticle();
+      await untilSubmitted(updateArticle);
+      const saved = new DOMParser().parseFromString(
+        updateArticle.mock.calls[0][1].content,
+        'text/html',
+      );
+      expect(
+        Array.from(saved.images).map((image) => [
+          image.getAttribute('src'),
+          image.getAttribute('alt'),
+        ]),
+      ).toEqual([
+        [FIRST, '系統架構圖："前端" & 後端'],
+        [SECOND, null],
+      ]);
+    });
+
+    it('follows images that are added to or removed from the content', async () => {
+      const { root, fields } = await createWithImages();
+      root.querySelector('.ql-editor img')!.remove();
+      await vi.waitFor(() => expect(fields().map((f) => f.value)).toEqual(['原本的說明']));
+
+      const added = document.createElement('img');
+      added.src = 'data:image/png;base64,AAAA';
+      root.querySelector('.ql-editor p')!.append(added);
+      await vi.waitFor(() => expect(fields().map((f) => f.value)).toEqual(['', '原本的說明']));
+    });
   });
 });
