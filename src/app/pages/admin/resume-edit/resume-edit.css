@@ -20,9 +20,9 @@
 
 /* ── 容器 ───────────────────────────────────────── */
 .edit-container {
-  max-width: 90%;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 4px 0 48px;
+  padding: 4px 0 0;
 }
 
 /* ── 頁首 ───────────────────────────────────────── */
@@ -305,11 +305,17 @@ form.loading {
   display: flex;
   gap: 16px;
   min-width: 0;
+  margin-bottom: 16px;
+}
+
+.field-row:last-child {
+  margin-bottom: 0;
 }
 
 .field-row .field-group {
   flex: 1;
   min-width: 0;
+  margin-bottom: 0;
 }
 
 .field-error {
@@ -380,11 +386,13 @@ form.loading {
 
 .tag-input-wrap {
   display: flex;
+  max-width: 100%;
+  box-sizing: border-box;
   align-items: center;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 0 6px 0 12px;
+  padding: 0 12px;
   gap: 4px;
   transition: border-color 0.18s;
 }
@@ -402,6 +410,16 @@ form.loading {
   color: var(--text-main);
   font-family: inherit;
   width: 100px;
+}
+
+/* 支援的瀏覽器：欄寬跟著文字長度，長標籤不會被截斷 */
+@supports (field-sizing: content) {
+  .tag-input-wrap input {
+    field-sizing: content;
+    width: auto;
+    min-width: 48px;
+    max-width: 100%;
+  }
 }
 
 .tag-input-wrap input:focus { outline: none; }
@@ -499,8 +517,16 @@ form.loading {
   align-items: center;
   justify-content: flex-end;
   gap: 14px;
-  padding-top: 8px;
   flex-wrap: wrap;
+  /* 表單很長，儲存列固定在底部，避免捲到底才能存 */
+  position: sticky;
+  bottom: calc(-1 * var(--main-padding-y, 0px));
+  z-index: 30;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 .msg-success {
@@ -557,52 +583,79 @@ form.loading {
 }
 
 /* ── RWD ────────────────────────────────────────── */
-@media (max-width: 700px) {
+/* 兩欄時每個欄位要夠寬才看得到完整內容，寬度不足就改為單欄 */
+@media (max-width: 1359px) {
   .sections-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .section-card.full-width {
-    grid-column: unset;
+}
+
+@media (pointer: coarse) {
+  .add-btn,
+  .tag-add-btn {
+    min-height: 40px;
   }
+
+  .remove-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tag-remove-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .tag-input-wrap {
+    min-height: 40px;
+  }
+
+  .tag-input-wrap:has(.tag-remove-btn) {
+    padding-right: 4px;
+  }
+
+  .save-btn {
+    min-height: 44px;
+  }
+
+  ::ng-deep .project-editor .ql-snow.ql-toolbar button {
+    width: 36px;
+    height: 36px;
+    padding: 8px 9px;
+  }
+
+  ::ng-deep .project-editor .ql-snow .ql-picker {
+    height: 36px;
+  }
+
+  ::ng-deep .project-editor .ql-snow .ql-picker-label {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  ::ng-deep .project-editor .ql-snow .ql-color-picker,
+  ::ng-deep .project-editor .ql-snow .ql-icon-picker {
+    width: 36px;
+  }
+}
+
+@media (max-width: 700px) {
   .section-card { padding: 18px 16px; }
-  .field-row { flex-direction: column; gap: 0; }
-  .page-header { flex-direction: column; align-items: flex-start; }
+  .field-row { flex-direction: column; }
 }
 
 @media (max-width: 480px) {
-  .edit-container {
-    max-width: none;
-    padding-bottom: 88px;
-  }
-
   .section-card {
     padding: 14px 12px;
     border-radius: 11px;
   }
 
-  .section-head,
-  .sub-card-head {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .inline-input {
-    flex-basis: calc(100% - 32px);
-  }
-
-  /* 表單很長，儲存列固定在底部避免捲到底才能存 */
   .form-footer {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 30;
     flex-direction: column-reverse;
     align-items: stretch;
     gap: 6px;
+    margin-inline: -16px;
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    background: color-mix(in srgb, var(--bg) 94%, transparent);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
   }
 
   .msg-success,

@@ -33,14 +33,6 @@
   --articles-panel-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
 }
 
-.articles-page::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  border-top: 1px solid var(--articles-card-border);
-}
-
 .articles-page * { 
   box-sizing: border-box; 
 }
@@ -403,7 +395,7 @@
   border: 1px solid var(--articles-card-border);
   color: var(--articles-text-sub);
   padding: 4px 8px;
-  font-size: 11px;
+  font-size: 12px;
   border-radius: 8px;
   cursor: pointer;
 }
@@ -578,6 +570,9 @@
   font-size: 1.3rem;
   font-weight: 700;
   line-height: 1.4;
+  /* 標題優先在標點與空格處換行，避免把詞切成兩半 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   color: var(--articles-text-main);
 }
 .card-excerpt {
@@ -852,6 +847,15 @@
     padding: 6px 12px;
     font-size: 12px;
   }
+  .date-picker-box {
+    min-height: 40px;
+  }
+}
+
+/* 平板橫放：側欄仍在右側，但以手指操作，按鈕需要夠高 */
+@media (pointer: coarse) {
+  .type-btn,
+  .tag-btn,
   .date-picker-box {
     min-height: 40px;
   }

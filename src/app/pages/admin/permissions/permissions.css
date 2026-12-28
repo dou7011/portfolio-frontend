@@ -155,8 +155,6 @@ tbody tr:hover {
     font-size: 0.7rem;
     font-weight: 700;
   }
-  td:nth-child(1)::before { content: 'Action'; }
-  td:nth-child(2)::before { content: '說明'; }
   .empty-row { display: block; padding: 20px 14px; }
   .empty-row::before { display: none; }
 }
@@ -189,7 +187,7 @@ tbody tr:hover {
 
 .page-kicker {
   color: var(--accent);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -285,6 +283,7 @@ tbody tr {
 
   tbody {
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
     gap: 10px;
   }
 

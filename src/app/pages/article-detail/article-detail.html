@@ -62,7 +62,7 @@
 
 				@if (currentArticle.content) {
                     <article class="article-content ql-snow">
-                        <div class="ql-editor" #articleBody [innerHTML]="currentArticle.content | safeHtml"></div>
+                        <div class="ql-editor" #articleBody (click)="openContentImage($event)" (keydown.enter)="openContentImage($event)" [innerHTML]="currentArticle.content | safeHtml"></div>
                     </article>
                 }
 
@@ -76,6 +76,9 @@
 									class="gallery-stage-image"
 									[src]="galleryImages()[activeGalleryIndex()].url"
 									[alt]="galleryImages()[activeGalleryIndex()].label || '圖片 ' + (activeGalleryIndex() + 1)"
+									tabindex="0"
+									(click)="openImage($event)"
+									(keydown.enter)="openImage($event)"
 								>
 
 								@if (galleryImages().length > 1) {
@@ -152,6 +155,15 @@
 				</button>
 			</div>
 		}
+
+		<dialog #zoomDialog class="image-zoom" aria-label="放大檢視圖片" (close)="zoomedImage.set(null)">
+			<button type="button" class="image-zoom-close" aria-label="關閉放大檢視" (click)="zoomDialog.close()">✕</button>
+			@if (zoomedImage(); as image) {
+				<div class="image-zoom-scroll" #zoomScroll (click)="zoomDialog.close()">
+					<img [src]="image.src" [alt]="image.alt" (load)="centerZoomedImage(zoomScroll)">
+				</div>
+			}
+		</dialog>
 	} @else {
 		<div class="article-status article-error" role="alert">
 			<div class="error-mark" aria-hidden="true">

@@ -110,7 +110,6 @@
 table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 640px;
 }
 
 th,
@@ -211,8 +210,8 @@ tbody tr:hover {
 }
 
 .modal-panel {
-  width: min(660px, calc(100% - 32px));
-  max-height: calc(100dvh - 100px);
+  width: min(660px, 100%);
+  max-height: calc(100dvh - 40px);
   overflow-y: auto;
   background: var(--surface);
   border-radius: 18px;
@@ -221,7 +220,7 @@ tbody tr:hover {
   padding: 20px 20px 16px;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .table-head {
     align-items: flex-start;
     flex-direction: column;
@@ -258,9 +257,6 @@ tbody tr:hover {
     font-size: 0.7rem;
     font-weight: 700;
   }
-  td:nth-child(1)::before { content: '角色名稱'; }
-  td:nth-child(2)::before { content: '說明'; }
-  td:nth-child(3)::before { content: '權限數'; }
   td.actions {
     width: auto;
     display: flex;
@@ -604,7 +600,7 @@ tbody tr:hover {
   color: var(--text-main);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .page-header {
     align-items: start;
   }
@@ -655,7 +651,7 @@ tbody tr:hover {
 
 .page-kicker {
   color: var(--accent);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 800;
   text-transform: uppercase;
 }
@@ -693,6 +689,7 @@ tbody tr:hover {
 }
 
 th {
+  white-space: nowrap;
   text-align: left;
   background: var(--admin-control-muted);
   letter-spacing: 0;
@@ -748,7 +745,20 @@ tbody tr {
   background: var(--admin-control-hover);
 }
 
-@media (max-width: 640px) {
+@media (pointer: coarse) {
+  .table-btn,
+  .primary-btn,
+  .cancel-btn,
+  .close-btn {
+    min-height: 40px;
+  }
+
+  .close-btn {
+    width: 40px;
+  }
+}
+
+@media (max-width: 760px) {
   .page-shell {
     gap: 14px;
   }
@@ -767,6 +777,7 @@ tbody tr {
 
   tbody {
     display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
     gap: 10px;
   }
 
@@ -782,8 +793,10 @@ tbody tr {
     content: attr(data-label);
   }
 
+  /* 兩張卡片並排且內容高度不同時，按鈕對齊卡片底部 */
   td.actions {
-    padding-top: 8px;
+    align-self: end;
+    padding-top: 10px;
     border-top: 1px solid var(--line);
   }
 

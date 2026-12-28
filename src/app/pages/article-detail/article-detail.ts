@@ -89,6 +89,7 @@ export class ArticleDetailComponent {
   private readonly document = inject(DOCUMENT);
 
   @ViewChild('articleBody') private readonly articleBodyRef?: ElementRef<HTMLDivElement>;
+  @ViewChild('zoomDialog') private readonly zoomDialogRef?: ElementRef<HTMLDialogElement>;
   @ViewChild('galleryThumbTrack') private readonly galleryThumbTrackRef?: ElementRef<HTMLDivElement>;
 
   readonly article = signal<ArticleData | null>(null);
@@ -98,6 +99,7 @@ export class ArticleDetailComponent {
 
   readonly galleryImages = computed(() => this.article()?.galleryImages ?? []);
   readonly activeGalleryIndex = signal(0);
+  readonly zoomedImage = signal<{ src: string; alt: string } | null>(null);
   private touchStartX = 0;
 
   readonly tocItems = signal<TocItem[]>([]);
@@ -296,6 +298,25 @@ export class ArticleDetailComponent {
     }
   }
 
+  // 內文是以 innerHTML 插入，圖片的點擊統一由外層容器處理；包在連結裡的圖片維持開啟連結
+  openContentImage(event: Event): void {
+    const target = event.target as HTMLElement;
+    if (target instanceof HTMLImageElement && !target.closest('a')) this.openImage(event);
+  }
+
+  openImage(event: Event): void {
+    // 避免同一次 Enter 又觸發對話框內剛取得焦點的關閉按鈕
+    event.preventDefault();
+    const image = event.target as HTMLImageElement;
+    this.zoomedImage.set({ src: image.currentSrc || image.src, alt: image.alt });
+    this.zoomDialogRef?.nativeElement.showModal();
+  }
+
+  // 小螢幕的放大圖比畫面寬，先捲到圖片中央
+  centerZoomedImage(scroller: HTMLElement): void {
+    scroller.scrollLeft = (scroller.scrollWidth - scroller.clientWidth) / 2;
+  }
+
   private scrollActiveThumbIntoView(index: number): void {
     const track = this.galleryThumbTrackRef?.nativeElement;
     const thumb = track?.children[index] as HTMLElement | undefined;
@@ -311,6 +332,11 @@ export class ArticleDetailComponent {
 
     const items = collectTocItems(container);
     const headings = Array.from(container.querySelectorAll<HTMLElement>('h1'));
+
+    // 讓鍵盤也能選到內文圖片並按 Enter 放大
+    container.querySelectorAll<HTMLImageElement>('img').forEach((image) => {
+      if (!image.closest('a')) image.tabIndex = 0;
+    });
 
     this.headingEls = headings;
     this.tocItems.set(items);

@@ -30,6 +30,11 @@ describe('ArticleDetailComponent page metadata', () => {
   const articles: Record<string, object> = {
     a: { slug: 'a', title: '文章 A', excerpt: '摘要 A', cover_image: 'https://cdn.test/a.jpg' },
     b: { slug: 'b', title: '文章 B', content: '<p>內文&nbsp;B</p>' },
+    pictures: {
+      slug: 'pictures',
+      title: '圖片',
+      content: '<img src="https://cdn.test/1.png" alt="架構圖"><a href="#x"><img src="https://cdn.test/2.png" alt="有連結的圖"></a>',
+    },
   };
   const slug$ = new BehaviorSubject(convertToParamMap({ slug: 'a' }));
   const originalHead = document.head.innerHTML;
@@ -112,5 +117,24 @@ describe('ArticleDetailComponent page metadata', () => {
     fixture.detectChanges();
     slug$.next(convertToParamMap({ slug: 'missing' }));
     await vi.waitFor(() => expect(readMeta()).toEqual(siteMeta), { timeout: 3000 });
+  });
+
+  it('enlarges a content image, but leaves linked images to their link', () => {
+    const showModal = vi.fn();
+    HTMLDialogElement.prototype.showModal = showModal;
+    slug$.next(convertToParamMap({ slug: 'pictures' }));
+    const fixture = TestBed.createComponent(ArticleDetailComponent);
+    fixture.detectChanges();
+    const image = (alt: string) => fixture.nativeElement.querySelector(`[alt="${alt}"]`) as HTMLImageElement;
+
+    image('有連結的圖').click();
+    expect(showModal).not.toHaveBeenCalled();
+
+    image('架構圖').click();
+    fixture.detectChanges();
+    expect(showModal).toHaveBeenCalledOnce();
+    const enlarged = fixture.nativeElement.querySelector('.image-zoom img') as HTMLImageElement;
+    expect(enlarged.src).toBe('https://cdn.test/1.png');
+    expect(enlarged.alt).toBe('架構圖');
   });
 });

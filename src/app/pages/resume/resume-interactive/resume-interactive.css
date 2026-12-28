@@ -822,6 +822,15 @@
   }
 }
 
+@media (pointer: coarse) {
+  .contact-pill,
+  .project-link,
+  .export-pdf-btn,
+  .lang-switch {
+    min-height: 40px;
+  }
+}
+
 @media (hover: none) {
   .resume-card:hover,
   .contact-pill:hover,

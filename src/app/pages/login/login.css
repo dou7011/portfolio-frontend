@@ -25,10 +25,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: var(--bg);
-  background-image: var(--background-grid);
-  background-size: 30px 30px;
-  padding-top: 80px;
+  padding-top: clamp(32px, 9vh, 80px);
 }
 
 .login-wrapper {

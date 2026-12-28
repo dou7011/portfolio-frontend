@@ -664,6 +664,15 @@ app-loading-indicator {
 }
 
 /* ---------- RWD ---------- */
+@media screen and (pointer: coarse) {
+  .contact-link,
+  .project-link,
+  .export-pdf-btn,
+  .lang-switch {
+    min-height: 40px;
+  }
+}
+
 @media (max-width: 720px) {
   .resume-wrapper {
     margin-top: 20px;

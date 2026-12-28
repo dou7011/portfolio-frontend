@@ -9,14 +9,16 @@
       }
     </div>
     <div class="header-actions">
-      <button type="button" class="cancel-btn" (click)="cancel()">取消</button>
-      <button type="button" class="preview-btn" (click)="openPreview()">預覽</button>
-      <button type="button" class="primary-btn" (click)="saveArticle()" [disabled]="isSaving()">
-        @if (isSaving()) {
-          <span class="btn-spinner"></span>
-        }
-        {{ isSaving() ? '儲存中...' : mode() === 'new' ? '建立文章' : '更新文章' }}
-      </button>
+      <div class="action-bar">
+        <button type="button" class="cancel-btn" (click)="cancel()">取消</button>
+        <button type="button" class="preview-btn" (click)="openPreview()">預覽</button>
+        <button type="button" class="primary-btn" (click)="saveArticle()" [disabled]="isSaving()">
+          @if (isSaving()) {
+            <span class="btn-spinner"></span>
+          }
+          {{ isSaving() ? '儲存中...' : mode() === 'new' ? '建立文章' : '更新文章' }}
+        </button>
+      </div>
       <label class="field checkbox-field header-toggle">
         <span>立即發布</span>
         <input
@@ -184,7 +186,7 @@
             <input type="file" accept="image/*" multiple [disabled]="isSaving()" (change)="onGalleryFilesSelected($event)">
           </label>
         </div>
-        <p class="gallery-hint">上傳操作截圖等圖片，會顯示在文章內容最下方；可拖曳卡片調整順序，儲存文章時才會實際上傳。</p>
+        <p class="gallery-hint">上傳操作截圖等圖片，會顯示在文章內容最下方；可用左右按鈕或拖曳卡片調整順序，儲存文章時才會實際上傳。</p>
 
         @if (galleryImages().length > 0) {
           <div class="gallery-grid">

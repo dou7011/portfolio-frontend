@@ -6,8 +6,8 @@
   --editor-border-strong: var(--color-line-strong);
   --editor-text: var(--color-text-main);
   --editor-sub: var(--color-text-sub);
-  --editor-accent: #d3a77c;
-  --editor-accent-soft: #c89565;
+  --editor-accent: var(--color-accent);
+  --editor-accent-soft: var(--color-accent);
   --editor-shadow: var(--shadow-soft);
 
   width: 100%;
@@ -16,32 +16,6 @@
   margin: 0 auto;
   color: var(--editor-text);
   font-size: 14px;
-}
-
-:root[data-theme='light'] .article-editor-page {
-  --editor-panel: #f7f3ee;
-  --editor-panel-alt: #f1e7dc;
-  --editor-input: #fffdfb;
-  --editor-border: #e0cbb8;
-  --editor-border-strong: #d0b298;
-  --editor-text: #3d2b22;
-  --editor-sub: #7a6253;
-  --editor-accent: #c69263;
-  --editor-accent-soft: #b77d4c;
-  --editor-shadow: 0 18px 30px rgba(130, 96, 70, 0.08);
-}
-
-:root[data-theme='dark'] .article-editor-page {
-  --editor-panel: #1d2329;
-  --editor-panel-alt: #171d22;
-  --editor-input: #141b20;
-  --editor-border: #3a444d;
-  --editor-border-strong: #4e5966;
-  --editor-text: #edf2f7;
-  --editor-sub: #a8b3bf;
-  --editor-accent: #d3a77c;
-  --editor-accent-soft: #c89565;
-  --editor-shadow: 0 18px 30px rgba(0, 0, 0, 0.25);
 }
 
 .page-header {
@@ -53,7 +27,7 @@
 }
 
 .page-header h1 {
-  margin: 8px 0 0;
+  margin: 0;
   font-size: clamp(1.55rem, 2.3vw, 2.1rem);
   line-height: 1.2;
   letter-spacing: 0.02em;
@@ -67,6 +41,9 @@
 }
 
 .back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
   color: var(--editor-accent);
   text-decoration: none;
   font-size: 0.82rem;
@@ -78,6 +55,38 @@
   align-items: center;
   justify-content: flex-end;
   gap: 16px;
+}
+
+.action-bar {
+  display: flex;
+  gap: 10px;
+}
+
+/* 電腦：表單很長，標題列與儲存按鈕固定在上方 */
+@media (min-width: 1025px) {
+  .page-header {
+    position: sticky;
+    top: calc(-1 * var(--main-padding-y, 0px));
+    z-index: 20;
+    margin: -16px -12px 8px;
+    padding: 12px;
+    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  /* 固定列會佔用畫面高度，標題區收得緊湊一些 */
+  .page-header h1 {
+    font-size: 1.45rem;
+  }
+
+  .back-link {
+    min-height: 24px;
+  }
+
+  .view-count {
+    margin-top: 2px;
+  }
 }
 
 .header-toggle {
@@ -190,6 +199,7 @@
 
 .article-editor {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
   background: var(--editor-panel);
   border: 1px solid var(--editor-border);
@@ -254,6 +264,7 @@
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
 }
 
@@ -394,6 +405,8 @@
   -webkit-appearance: none;
   width: 40px;
   height: 22px;
+  min-height: 0;
+  padding: 0;
   flex: none;
   position: relative;
   border-radius: 999px;
@@ -431,14 +444,13 @@
 
 .editor-wrap {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
 .quill-editor {
   display: block;
   border-radius: 12px;
-  overflow: hidden;
-  background: var(--color-white);
 }
 
 :host ::ng-deep .ql-toolbar {
@@ -454,6 +466,8 @@
   border: 1px solid var(--editor-border);
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
+  /* 套件預設 100%，內容少時會連同工具列一起超出、蓋住下方欄位 */
+  height: auto;
   min-height: 320px;
   max-height: calc(100dvh - 76px);
 }
@@ -465,17 +479,6 @@
   font-size: 0.97rem;
   line-height: 1.7;
   color: var(--editor-text);
-}
-
-:host ::ng-deep .ql-toolbar button,
-:host ::ng-deep .ql-picker,
-:host ::ng-deep .ql-picker-label {
-  color: var(--editor-text);
-}
-
-:host ::ng-deep .ql-stroke,
-:host ::ng-deep .ql-fill {
-  stroke: var(--editor-text);
 }
 
 .content-images {
@@ -647,9 +650,9 @@
   justify-content: center;
   width: 20px;
   height: 20px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 50%;
-  background: color-mix(in srgb, #000 55%, transparent);
+  background: rgba(20, 17, 15, 0.86);
   color: #fff;
   font-size: 0.85rem;
   line-height: 1;
@@ -669,7 +672,7 @@
 
 .gallery-item-thumb {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
   background: var(--editor-input);
@@ -679,7 +682,7 @@
 .gallery-item-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
   pointer-events: none;
 }
@@ -755,8 +758,17 @@
 
 @media (max-width: 720px) {
   .gallery-grid {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .content-image {
+    grid-template-columns: 1fr;
+  }
+
+  .content-image img {
+    width: 100%;
+    height: 132px;
   }
 
   .gallery-section-header {
@@ -768,24 +780,89 @@
     padding: 0 14px;
   }
 
-  .gallery-item-remove,
-  .gallery-item-order-btns button {
-    width: 26px;
-    height: 26px;
-  }
-
   .gallery-item-label {
-    font-size: 0.85rem;
     padding: 8px 10px;
   }
 }
 
+/* 觸控：放大按鈕；拖曳在觸控裝置上無法使用，改以左右按鈕調整順序 */
+@media (pointer: coarse) {
+  .gallery-item-remove {
+    width: 32px;
+    height: 32px;
+  }
+
+  .gallery-item-order-btns,
+  .gallery-item-footer {
+    flex: 1;
+    gap: 8px;
+  }
+
+  .gallery-item-order-btns button {
+    flex: 1;
+    height: 38px;
+    font-size: 1.1rem;
+  }
+
+  .gallery-item-drag-handle {
+    display: none;
+  }
+
+  :host ::ng-deep .ql-snow.ql-toolbar button {
+    width: 36px;
+    height: 36px;
+    padding: 8px 9px;
+  }
+
+  :host ::ng-deep .ql-snow .ql-picker {
+    height: 36px;
+  }
+
+  :host ::ng-deep .ql-snow .ql-picker-label {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  :host ::ng-deep .ql-snow .ql-color-picker,
+  :host ::ng-deep .ql-snow .ql-icon-picker {
+    width: 36px;
+  }
+}
+
+/* 手機與平板：儲存按鈕固定在畫面底部，不必捲回最上方 */
+@media (max-width: 1024px) {
+  .article-editor-page {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .action-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    justify-content: flex-end;
+    padding: 10px 24px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--editor-border);
+    background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+  }
+
+  .action-bar button {
+    min-height: 44px;
+    padding-inline: 20px;
+  }
+
+  /* 編輯區保留可捲動的高度，但不佔滿畫面，旁邊才有空間捲動整頁 */
+  :host ::ng-deep .ql-container,
+  :host ::ng-deep .ql-editor {
+    max-height: 62dvh;
+  }
+}
 
 @media (max-width: 720px) {
-  .article-editor-page { padding: 18px 16px 32px; }
-
   .page-header {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
@@ -793,52 +870,39 @@
     font-size: 1.5rem;
   }
 
-  /* 取消/預覽/儲存同一列，發布切換單獨一列 */
-  .header-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .action-bar {
     gap: 8px;
+    padding-inline: 16px;
   }
 
-  .header-actions button {
-    width: 100%;
-    min-height: 42px;
+  .action-bar button {
+    flex: 1;
     padding-inline: 8px;
   }
 
+  .action-bar .primary-btn {
+    flex: 1.6;
+  }
+
   .header-toggle {
-    grid-column: 1 / -1;
     width: 100%;
-    min-height: 42px;
-    justify-content: space-between;
+    min-height: 44px;
   }
 
   .form-grid,
   .link-grid {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .article-editor {
     padding: 14px;
   }
 
-  .field input,
+  .field input:not([type='checkbox']),
   .field select,
   .field textarea {
     min-height: 44px;
-    font-size: 16px;
-  }
-
-  :host ::ng-deep .ql-toolbar {
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: thin;
-  }
-
-  :host ::ng-deep .ql-toolbar .ql-formats {
-    display: inline-flex;
-    margin-right: 10px;
   }
 
   :host ::ng-deep .ql-editor {

@@ -658,6 +658,9 @@
   overflow: hidden;
   font-size: 1.15rem;
   line-height: 1.4;
+  /* 標題優先在標點與空格處換行，避免把詞切成兩半 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   font-weight: 700;
   color: var(--color-heading-strong);
   -webkit-line-clamp: 2;
@@ -863,8 +866,8 @@
 
 .resume-preview-label {
   margin-left: auto;
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
   color: var(--color-text-sub);
 }
 
@@ -895,13 +898,13 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   color: var(--color-text-sub);
 }
 
 .resume-preview-footer span:last-child {
-  font-size: 0.55rem;
-  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
 }
 
 /* ---------- 進場動畫 ---------- */
@@ -1031,8 +1034,21 @@
 }
 
 @media (max-width: 420px) {
+  /* 讓狀態標籤在窄螢幕維持單行 */
+  .eyebrow {
+    padding-inline: 14px;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+  }
+
   .cta-group {
     justify-content: flex-start;
+  }
+}
+
+@media (pointer: coarse) {
+  .more-link {
+    min-height: 40px;
   }
 }
 

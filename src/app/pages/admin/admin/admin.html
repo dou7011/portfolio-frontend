@@ -17,7 +17,7 @@
                   [attr.aria-expanded]="isMenuExpanded(item.path)"
                   (click)="toggleMenu(item.path)"
                 >
-                  <span>{{ item.name }}</span>
+                  <span>{{ item.name }}管理</span>
                   <span class="group-chevron" aria-hidden="true">
                     <svg class="chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="6 9 12 15 18 9"></polyline>
@@ -29,7 +29,7 @@
                     @for (child of item.children; track child.path) {
                       <li>
                         <a [routerLink]="['/admin', child.path]" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-                          {{ child.name }}
+                          <span>{{ child.name }}<span class="nav-suffix">管理</span></span>
                         </a>
                       </li>
                     }
@@ -37,8 +37,8 @@
                 </div>
               </div>
             } @else {
-              <a [routerLink]="['/admin', item.path]" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-                {{ item.name }}
+              <a [routerLink]="['/admin', item.path]" routerLinkActive="active">
+                <span>{{ item.name }}<span class="nav-suffix">管理</span></span>
               </a>
             }
           </li>
@@ -49,7 +49,7 @@
     <div class="logout-box">
       <button class="theme-toggle-admin" type="button" (click)="toggleTheme()" [attr.aria-label]="isDarkMode() ? '切換亮色模式' : '切換暗色模式'">
         <span aria-hidden="true">{{ isDarkMode() ? '☀' : '◐' }}</span>
-        {{ isDarkMode() ? '亮色' : '暗色' }}
+        <span class="theme-label">{{ isDarkMode() ? '亮色' : '暗色' }}</span>
       </button>
       <div class="footer-links">
         <a class="home-btn" [routerLink]="['/']">首頁</a>

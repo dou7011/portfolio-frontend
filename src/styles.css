@@ -57,7 +57,7 @@ html, body {
 	--color-shadow-soft: rgba(68, 53, 43, 0.18);
 	--color-backdrop: rgba(31, 25, 20, 0.46);
 	--color-backdrop-light: rgba(26, 22, 18, 0.32);
-	--color-control-placeholder: #cdbfb3;
+	--color-control-placeholder: #9c8e82;
 	--color-control-placeholder-strong: #c1b0a3;
 	--color-control-muted: #f1e7de;
 	--color-control-hover: #f7f0ea;
@@ -154,7 +154,7 @@ html, body {
 	--color-shadow-soft: rgba(0, 0, 0, 0.28);
 	--color-backdrop: rgba(0, 0, 0, 0.7);
 	--color-backdrop-light: rgba(0, 0, 0, 0.55);
-	--color-control-placeholder: #7d756c;
+	--color-control-placeholder: #8f867c;
 	--color-control-placeholder-strong: #968d83;
 	--color-control-muted: #262321;
 	--color-control-hover: #322e2a;
@@ -255,11 +255,21 @@ select {
 	font: inherit;
 }
 
+/* 觸控裝置：輸入框字級低於 16px 時，iPhone 會在點選後自動放大整個頁面。
+   元件樣式的優先度較高，因此需要 !important。 */
+@media (pointer: coarse) {
+	input:not([type='checkbox']):not([type='radio']),
+	textarea,
+	select {
+		font-size: 16px !important;
+	}
+}
+
 input::placeholder,
 textarea::placeholder,
 select::placeholder {
 	color: var(--color-control-placeholder);
-	opacity: 0.62;
+	opacity: 1;
 }
 
 input:-webkit-autofill,
@@ -274,6 +284,64 @@ select:-webkit-autofill:focus {
 	-webkit-text-fill-color: var(--color-text-main);
 	-webkit-box-shadow: 0 0 0px 1000px var(--color-surface) inset;
 	transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ================= 文字編輯器 (Quill) =================
+   套件預設為淺色配色，深色模式下工具列圖示與選單會看不清；
+   加上 :root 提高優先度，讓兩個編輯頁都跟隨網站配色。 */
+:root .ql-toolbar.ql-snow,
+:root .ql-container.ql-snow {
+	border-color: var(--color-line-strong);
+}
+
+:root .ql-snow .ql-stroke {
+	stroke: var(--color-text-main);
+}
+
+:root .ql-snow .ql-fill,
+:root .ql-snow .ql-stroke.ql-fill {
+	fill: var(--color-text-main);
+}
+
+:root .ql-snow .ql-picker {
+	color: var(--color-text-main);
+}
+
+:root .ql-snow .ql-picker-options {
+	background-color: var(--color-surface);
+	border-color: var(--color-line-strong);
+}
+
+:root .ql-snow.ql-toolbar button:is(:hover, :focus-visible, .ql-active),
+:root .ql-snow.ql-toolbar .ql-picker-label:is(:hover, .ql-active),
+:root .ql-snow.ql-toolbar .ql-picker-item:is(:hover, .ql-selected) {
+	color: var(--color-accent);
+}
+
+:root .ql-snow.ql-toolbar :is(button, .ql-picker-label, .ql-picker-item):is(:hover, :focus-visible, .ql-active, .ql-selected) .ql-stroke {
+	stroke: var(--color-accent);
+}
+
+:root .ql-snow.ql-toolbar :is(button, .ql-picker-label, .ql-picker-item):is(:hover, :focus-visible, .ql-active, .ql-selected) .ql-fill {
+	fill: var(--color-accent);
+}
+
+:root .ql-snow .ql-tooltip {
+	z-index: 5;
+	border-color: var(--color-line-strong);
+	background-color: var(--color-surface);
+	box-shadow: 0 6px 18px var(--color-shadow-soft);
+	color: var(--color-text-main);
+}
+
+:root .ql-snow .ql-tooltip input[type='text'] {
+	border-color: var(--color-line-strong);
+	background: var(--color-bg);
+	color: var(--color-text-main);
+}
+
+:root .ql-snow .ql-tooltip a {
+	color: var(--color-accent);
 }
 
 /* ================= 列印 / 匯出 PDF ================= */

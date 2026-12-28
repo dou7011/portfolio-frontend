@@ -34,18 +34,19 @@ export class AdminComponent {
     return this.expandedMenus.has(menuPath);
   }
 
+  // 名稱後方的「管理」由樣板補上，窄螢幕只顯示短名稱，五個項目才能同時看得到
   public menuItems = [
-    { name: '履歷管理', path: 'resume' },
+    { name: '履歷', path: 'resume' },
     {
-      name: '身分管理',
+      name: '身分',
       path: 'identity',
       children: [
-        { name: '使用者管理', path: 'users' },
-        { name: '角色管理', path: 'roles' },
-        { name: '權限管理', path: 'permissions' },
+        { name: '使用者', path: 'users' },
+        { name: '角色', path: 'roles' },
+        { name: '權限', path: 'permissions' },
       ],
     },
-    { name: '文章管理', path: 'articles' },
+    { name: '文章', path: 'articles' },
     // { name: '系統設定', path: 'settings' }
   ];
 
